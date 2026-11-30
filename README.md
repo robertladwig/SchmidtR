@@ -3,7 +3,7 @@
 📎: [Ladwig, Dörnemann & Kirillin, A moment-based inference of lake thermocline depth](https://github.com/robertladwig/GLM_workshop)  
 :email:: [rladwig@ecos.au.dk](mailto:rladwig@ecos.au.dk)
 
-R package to evaluate thermocline depth and energy budget based on the Schmidt stability concept.
+SchmidtR is a R-package to calculate the energy-weighted thermocline depth and the energy budget based on the Schmidt stability concept.
 
 Schmidt stability is proportional to the first centered depth moment of a lake's density profile. The ratio of the second to the first moment, λ = M₂/M₁, is a length scale that locates the density gradient. For a power-law basin, A(z) = A₀(1 − z/H)^b, it converts exactly into a thermocline depth for a two-layer profile:
 
