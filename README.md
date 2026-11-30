@@ -15,7 +15,9 @@ SchmidtR estimates the basin shape parameter, computes z_λ for time series of t
 
 ```r
 # install.packages("devtools")
-devtools::install_local("path/to/SchmidtR")
+devtools::install_local("path/to/SchmidtR") # local installation
+devtools::install_github('https://github.com/robertladwig/SchmidtR')  # from github
+library(SchmidtR)
 ```
 
 ## Functions
