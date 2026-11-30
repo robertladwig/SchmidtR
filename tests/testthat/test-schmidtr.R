@@ -40,6 +40,19 @@ test_that("simulate_lambda returns one row per simulated profile", {
   expect_true(all(c("M1", "M2") %in% names(sim$data)))
 })
 
+test_that("calc_moments agrees with calc_zlambda and returns ratios", {
+  fit <- fit_hypsography(hyps_powerlaw$depth, hyps_powerlaw$area)
+  w   <- wtr_powerlaw[1:24, ]
+  mom <- calc_moments(w, fit, order = 5)
+  res <- calc_zlambda(w, fit)
+  expect_named(mom, c("moments", "ratios"))
+  expect_equal(names(mom$moments), c("datetime", paste0("M", 1:5)))
+  expect_equal(names(mom$ratios),  c("datetime", paste0("M", 2:5, "_M1")))
+  expect_equal(mom$moments$M1, res$M1, tolerance = 1e-8)
+  expect_equal(mom$moments$M2, res$M2, tolerance = 1e-8)
+  expect_equal(mom$ratios$M2_M1, res$lambda, tolerance = 1e-8)
+})
+
 test_that("plot_timeseries returns a ggplot", {
   fit <- fit_hypsography(hyps_powerlaw$depth, hyps_powerlaw$area, lake = "PL")
   res <- calc_zlambda(wtr_powerlaw[1:72, ], fit)

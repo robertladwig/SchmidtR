@@ -24,6 +24,7 @@ devtools::install_local("path/to/SchmidtR")
 |---|---|
 | `fit_hypsography()` | Fit b from the hypsographic curve (log-log power law, mean depth, centre of volume) and the effective b_L from synthetic two-layer profiles; `print()`, `summary()`, `plot()` |
 | `calc_zlambda()` | Schmidt stability, M₁, M₂, λ and z_λ for every profile, plus rLakeAnalyzer thermocline depth, center of buoyancy and metalimnion top/bottom, with quality flags; `summary()` |
+| `calc_moments()` | Centered depth moments M₁ … Mₙ of the density profile up to a user-defined order, and their ratios Mₖ/M₁ |
 | `plot_profiles()` | Density profiles offset in time with z_λ, center of buoyancy, thermocline depth and metalimnion (one row per lake) |
 | `plot_timeseries()` | Time series of z_λ, center of buoyancy and thermocline depth with the metalimnion as a grey band |
 | `simulate_lambda()` | Random three-layer profiles in power-law basins: 3λ/H and M₁, M₂ against thermocline position n |
@@ -112,6 +113,17 @@ sim <- simulate_lambda(b = c(0.5, 1, 1.5, 2), n_iter = 1500, seed = 42)
 sim                            # fitted vs exact coefficients per b
 plot(sim)                      # 3λ/H against n (dashed: exact two-layer law)
 plot(sim, which = "moments")   # M₁ and M₂ against n
+```
+
+### Step 7: higher-order moments
+
+`calc_moments()` extends the hierarchy to any order n:
+Mₖ = g/(ρ̂V) ∫ (ρ − ρ̂)(z − z_v)ᵏ A dz, in m^(k+1) s⁻². The ratios Mₖ/M₁ have units of m^(k−1); M₂/M₁ is λ.
+
+```r
+mom <- calc_moments(wtr_powerlaw, fit, order = 5)
+head(mom$moments)   # datetime, M1 ... M5
+head(mom$ratios)    # datetime, M2_M1 ... M5_M1
 ```
 
 ## Input format
