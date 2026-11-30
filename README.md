@@ -1,4 +1,7 @@
 # SchmidtR
+:busts_in_silhouette: Robert Ladwig  
+📎: [Ladwig, Dörnemann & Kirillin, A moment-based inference of lake thermocline depth](https://github.com/robertladwig/GLM_workshop)  
+:email:: [rladwig@ecos.au.dk](mailto:rladwig@ecos.au.dk)
 
 R package to evaluate thermocline depth and energy budget based on the Schmidt stability concept.
 
