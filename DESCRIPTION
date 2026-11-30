@@ -1,0 +1,26 @@
+Package: SchmidtR
+Type: Package
+Title: Thermocline Depth and Energy Budget from Schmidt Stability Moments
+Version: 0.1.0
+Authors@R: c(
+    person("Robert", "Ladwig", email = "rladwig@ecos.au.dk", role = c("aut", "cre")),
+    person("Nina", "Dörnemann", role = "aut"),
+    person("Georgiy", "Kirillin", role = "aut"))
+Description: Computes Schmidt stability and its centered depth moments for lake
+    density profiles, fits the basin shape parameter of a power-law hypsography,
+    and derives a threshold-free thermocline depth from the ratio of the second
+    to the first moment. Results are compared with thermocline depth, center of
+    buoyancy and metalimnion extent from 'rLakeAnalyzer'.
+License: GPL-3
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 4.1.0)
+Imports:
+    ggplot2 (>= 3.4.0),
+    rLakeAnalyzer,
+    stats,
+    utils
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+RoxygenNote: 7.3.3
