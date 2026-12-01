@@ -39,7 +39,10 @@ flagged (\code{inversion = TRUE}) because the derivation assumes
 \value{
 A data frame of class \code{schmidt_zlambda} with one row per
   profile: \code{datetime}, \code{Ws} (J m-2), \code{M1}, \code{M2},
-  \code{lambda}, \code{three_lambda_H}, \code{z_lambda}, \code{thermo_depth},
+  \code{lambda}, \code{three_lambda_H}, \code{z_lambda} (from \eqn{b_L}),
+  \code{z_lambda_pl} (same equation with \eqn{b} from the power-law log-log
+  fit of the hypsography; \code{NA} if that fit is not possible),
+  \code{thermo_depth},
   \code{center_buoyancy}, \code{meta_top}, \code{meta_bottom},
   \code{inversion_share}, \code{coverage}, and the logical flags
   \code{stratified}, \code{inversion}, \code{in_bounds} and \code{valid}

@@ -29,7 +29,10 @@
 #'
 #' @return A data frame of class \code{schmidt_zlambda} with one row per
 #'   profile: \code{datetime}, \code{Ws} (J m-2), \code{M1}, \code{M2},
-#'   \code{lambda}, \code{three_lambda_H}, \code{z_lambda}, \code{thermo_depth},
+#'   \code{lambda}, \code{three_lambda_H}, \code{z_lambda} (from \eqn{b_L}),
+#'   \code{z_lambda_pl} (same equation with \eqn{b} from the power-law log-log
+#'   fit of the hypsography; \code{NA} if that fit is not possible),
+#'   \code{thermo_depth},
 #'   \code{center_buoyancy}, \code{meta_top}, \code{meta_bottom},
 #'   \code{inversion_share}, \code{coverage}, and the logical flags
 #'   \code{stratified}, \code{inversion}, \code{in_bounds} and \code{valid}
@@ -55,6 +58,7 @@ calc_zlambda <- function(wtr, hyps, strat_dT = 1, min_surface_T = 4,
   grid   <- hyps$grid
   H      <- hyps$H
   b_L    <- unname(hyps$b["b_L"])
+  b_pl   <- unname(hyps$b["b_loglog"])          # power-law (log-log) fit; may be NA
   pc     <- hyps$coefs
   tcols  <- setdiff(names(wtr), "datetime")
   depths <- suppressWarnings(as.numeric(sub("^.*_", "", tcols)))   # wtr_<depth>
@@ -91,6 +95,7 @@ calc_zlambda <- function(wtr, hyps, strat_dT = 1, min_surface_T = 4,
       Ws = m$Ws, M1 = m$M1, M2 = m$M2, lambda = m$lambda,
       three_lambda_H = three_l_H,
       z_lambda = .z_lambda(m$lambda, H, b_L),
+      z_lambda_pl = if (is.finite(b_pl)) .z_lambda(m$lambda, H, b_pl) else NA_real_,
       thermo_depth = td, center_buoyancy = cb,
       meta_top = md[1], meta_bottom = md[2],
       inversion_share = inv_share,
@@ -128,16 +133,21 @@ print.schmidt_zlambda <- function(x, ...) {
 #' @export
 summary.schmidt_zlambda <- function(object, ...) {
   v <- object[object$valid, , drop = FALSE]
-  fit <- function(ref) {
-    ok <- is.finite(ref) & is.finite(v$z_lambda)
+  fit <- function(est, ref) {
+    ok <- is.finite(ref) & is.finite(est)
     if (sum(ok) < 3) return(c(n = sum(ok), r2 = NA, bias = NA, rmse = NA))
     c(n = sum(ok),
-      r2 = summary(lm(v$z_lambda[ok] ~ ref[ok]))$r.squared,
-      bias = mean(v$z_lambda[ok] - ref[ok]),
-      rmse = sqrt(mean((v$z_lambda[ok] - ref[ok])^2)))
+      r2 = summary(lm(est[ok] ~ ref[ok]))$r.squared,
+      bias = mean(est[ok] - ref[ok]),
+      rmse = sqrt(mean((est[ok] - ref[ok])^2)))
   }
-  out <- rbind(`center of buoyancy` = fit(v$center_buoyancy),
-               `thermocline depth`  = fit(v$thermo_depth))
+  out <- rbind(`z_lambda (b_L) vs center of buoyancy` = fit(v$z_lambda, v$center_buoyancy),
+               `z_lambda (b_L) vs thermocline depth`  = fit(v$z_lambda, v$thermo_depth))
+  if (any(is.finite(v$z_lambda_pl))) {
+    out <- rbind(out,
+      `z_lambda (power law b) vs center of buoyancy` = fit(v$z_lambda_pl, v$center_buoyancy),
+      `z_lambda (power law b) vs thermocline depth`  = fit(v$z_lambda_pl, v$thermo_depth))
+  }
   cat(sprintf("%s: %d valid of %d profiles\n", attr(object, "lake"), nrow(v), nrow(object)))
   print(round(out, 3))
   invisible(out)

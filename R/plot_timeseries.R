@@ -13,6 +13,8 @@
 #' @param best_year If \code{TRUE}, show only the calendar year with the most
 #'   (valid) profiles for each lake.
 #' @param ncol Number of panel columns.
+#' @param show_powerlaw Also draw \code{z_lambda_pl}, the thermocline depth
+#'   computed with \eqn{b} from the power-law (log-log) hypsography fit.
 #' @param ... Unused.
 #' @return A ggplot object.
 #' @examples
@@ -22,7 +24,11 @@
 #' plot_timeseries(res)
 #' @export
 plot_timeseries <- function(x, only_valid = TRUE, period = NULL,
-                            best_year = FALSE, ncol = 2, ...) {
+                            best_year = FALSE, ncol = 2,
+                            show_powerlaw = FALSE, ...) {
+  if (...length() > 0)
+    warning("Unused argument(s) ignored: ", paste(names(list(...)), collapse = ", "))
+  sty <- .metric_style(show_powerlaw)
   if (inherits(x, "schmidt_zlambda")) x <- list(x)
   if (!all(vapply(x, inherits, logical(1), "schmidt_zlambda")))
     stop("'x' must be a schmidt_zlambda object or a list of them.")
@@ -31,7 +37,9 @@ plot_timeseries <- function(x, only_valid = TRUE, period = NULL,
   for (res in x) {
     lk <- attr(res, "lake")
     d <- data.frame(lake = lk, datetime = as.POSIXct(res$datetime),
-                    z_lambda = res$z_lambda, thermo_depth = res$thermo_depth,
+                    z_lambda = res$z_lambda,
+                    z_lambda_pl = if (is.null(res$z_lambda_pl)) NA_real_ else res$z_lambda_pl,
+                    thermo_depth = res$thermo_depth,
                     center_buoyancy = res$center_buoyancy,
                     meta_top = res$meta_top, meta_bottom = res$meta_bottom,
                     valid = res$valid)
@@ -55,23 +63,17 @@ plot_timeseries <- function(x, only_valid = TRUE, period = NULL,
   ts <- do.call(rbind, ts)
   if (is.null(ts)) stop("No profiles to plot.")
 
-  long <- rbind(
-    data.frame(lake = ts$lake, datetime = ts$datetime, metric = "z_lambda", depth = ts$z_lambda),
-    data.frame(lake = ts$lake, datetime = ts$datetime, metric = "thermo_depth", depth = ts$thermo_depth),
-    data.frame(lake = ts$lake, datetime = ts$datetime, metric = "center_buoyancy", depth = ts$center_buoyancy))
+  long <- do.call(rbind, lapply(sty$breaks, function(mt)
+    data.frame(lake = ts$lake, datetime = ts$datetime, metric = mt, depth = ts[[mt]])))
   band <- ts[is.finite(ts$meta_top) & is.finite(ts$meta_bottom), ]
 
-  brk <- c("center_buoyancy", "thermo_depth", "z_lambda")
   ggplot() +
     geom_rect(data = band, aes(xmin = xmin, xmax = xmax, ymin = meta_top,
                                ymax = meta_bottom, fill = "metalimnion"), alpha = 0.25) +
     geom_line(data = long, aes(datetime, depth, colour = metric), na.rm = TRUE) +
     scale_fill_manual(values = c(metalimnion = "grey50"), name = NULL) +
-    scale_colour_manual(name = NULL, breaks = brk,
-                        labels = c("center of buoyancy", "thermocline depth",
-                                   expression(z[lambda])),
-                        values = c(center_buoyancy = "#D55E00",
-                                   thermo_depth = "#009E73", z_lambda = "#0072B2")) +
+    scale_colour_manual(name = NULL, breaks = sty$breaks, labels = sty$labels,
+                        values = sty$colours) +
     scale_y_reverse() +
     facet_wrap(~ lake, scales = "free", ncol = ncol) +
     labs(x = NULL, y = "Depth (m)") +

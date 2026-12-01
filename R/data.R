@@ -1,3 +1,26 @@
+#' Hypsography of Lake Ravn
+#'
+#' Hypsographic curve of Lake Ravn (Denmark), maximum depth 32 m, surface area
+#' about 1.7 km^2, in 1 m steps.
+#'
+#' @format A data frame with 33 rows: \code{depth} (m) and \code{area} (m^2).
+#' @source Measured hypsography of Lake Ravn.
+"hyps_lakeravn"
+
+#' Hourly water temperature profiles of Lake Ravn
+#'
+#' Hourly temperature profiles from 1 to 31 August 2026 in
+#' rLakeAnalyzer format, 18 sensors between 0.72 and 32.32 m. The deepest
+#' sensor lies below the deepest hypsography point (32 m) and is ignored by
+#' \code{\link{calc_zlambda}}.
+#'
+#' @format A data frame with 744 rows: \code{datetime} (UTC; stored as text,
+#'   converted by \code{\link{calc_zlambda}}) and temperature columns
+#'   \code{wtr_<depth>} (deg C).
+#' @source Measured buoy data of Lake Ravn (31 July - 18 October 2026),
+#'   reduced to August 2026.
+"wtr_lakeravn"
+
 #' Hypsography of a dummy power-law lake
 #'
 #' Paraboloid basin following \eqn{A(z) = A_0 (1 - z/H)^1} with

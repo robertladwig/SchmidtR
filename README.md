@@ -92,6 +92,7 @@ summary(res)            # R², bias and RMSE of z_λ against center of buoyancy 
 
 plot_timeseries(res)                   # z_λ, center of buoyancy, thermocline depth, metalimnion band
 plot_profiles(res, n_profiles = 20)    # density profiles offset in time
+plot_profiles(res, n_profiles = 20, variable = "temperature")   # same, as temperature
 ```
 
 ### Step 5: compare with a lake that is not a power-law basin
@@ -128,6 +129,42 @@ head(mom$moments)   # datetime, M1 ... M5
 head(mom$ratios)    # datetime, M2_M1 ... M5_M1
 ```
 
+### Step 8: a real lake, Lake Ravn
+
+`hyps_lakeravn` and `wtr_lakeravn` hold the hypsography and hourly profiles (1–31 August 2026, 18 sensors) of Lake Ravn in rLakeAnalyzer format.
+
+```r
+fit_ravn <- fit_hypsography(hyps_lakeravn$depth, hyps_lakeravn$area, lake = "Lake Ravn")
+fit_ravn
+res_ravn <- calc_zlambda(wtr_lakeravn, fit_ravn)
+
+# z_lambda (from b_L) and z_lambda_pl (from the power-law log-log b)
+head(res_ravn[, c("datetime", "z_lambda", "z_lambda_pl", "center_buoyancy", "thermo_depth")])
+summary(res_ravn)
+
+plot_timeseries(res_ravn, show_powerlaw = TRUE)
+plot_profiles(res_ravn, n_profiles = 20, show_powerlaw = TRUE)
+```
+
+`calc_zlambda()` always returns both estimates: `z_lambda`, computed with b_L, and `z_lambda_pl`, computed with b from the power-law fit of the hypsography. `show_powerlaw = TRUE` adds `z_lambda_pl` to the plots.
+
+Expected values (from an equivalent Python calculation):
+
+| | Lake Ravn |
+|---|---|
+| H, mean depth, centre of volume | 32 m, 16.3 m, 10.8 m |
+| b (power law, log-log) | 1.10 (R² 0.985) |
+| b from mean depth / centre of volume | 0.96 / 0.97 |
+| b_L | 0.91 |
+| Classification | power law |
+| Valid profiles | 744 of 744 |
+| z_λ (b_L) | 8.4–10.1 m |
+| z_λ (power-law b) | 7.4–9.2 m |
+| z_λ (b_L) vs center of buoyancy | R² 0.65, bias +0.32 m, RMSE 0.62 m |
+| z_λ (power-law b) vs center of buoyancy | R² 0.65, bias −0.61 m, RMSE 0.82 m |
+
+In August the thermocline deepens only slowly (about 9 to 10 m), so the R² is lower than over a full season; the hourly variability is mainly short-term (internal waves and daily heating). With the power-law b, z_λ is systematically about 0.9 m shallower than with b_L.
+
 ## Input format
 
 Temperature data follow rLakeAnalyzer: a `datetime` column plus one column per sensor named `wtr_<depth>` (e.g. `wtr_0.5`). Hypsography is given as vectors of depth (m, 0 = surface) and area (m²).
@@ -142,5 +179,7 @@ Temperature data follow rLakeAnalyzer: a `datetime` column plus one column per s
 ## Dummy data
 
 `hyps_powerlaw`, `hyps_nonpowerlaw`, `wtr_powerlaw`, `wtr_nonpowerlaw`: two synthetic 20 m lakes with hourly profiles for July 2024 (deepening thermocline, internal wave, afternoon surface warming, night-time surface inversions every fifth night, a faulty sensor at 12 m on 10–11 July). See `data-raw/make_dummy_data.R`.
+
+`hyps_lakeravn`, `wtr_lakeravn`: measured hypsography and hourly temperature profiles of Lake Ravn for August 2026.
 
 

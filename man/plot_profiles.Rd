@@ -10,6 +10,8 @@ plot_profiles(
   only_valid = TRUE,
   shift_factor = 0.3,
   date_format = "\%b \%d",
+  show_powerlaw = FALSE,
+  variable = c("density", "temperature"),
   ...
 )
 }
@@ -26,14 +28,22 @@ largest surface-bottom density difference of the lake.}
 
 \item{date_format}{Format of the profile labels.}
 
+\item{show_powerlaw}{Also mark \code{z_lambda_pl}, the thermocline depth
+computed with \eqn{b} from the power-law (log-log) hypsography fit.}
+
+\item{variable}{\code{"density"} (default) plots density anomaly to the
+surface value (kg m-3); \code{"temperature"} plots temperature anomaly to
+the surface value (deg C).}
+
 \item{...}{Unused.}
 }
 \value{
 A ggplot object.
 }
 \description{
-Draws a "waterfall" of density profiles: each profile is shown as density
-anomaly relative to its surface value and shifted to the right in time.
+Draws a "waterfall" of density (or temperature) profiles: each profile is
+shown as anomaly relative to its surface value and shifted to the right in
+time.
 Markers show \eqn{z_\lambda}, rLakeAnalyzer's center of buoyancy and
 thermocline depth on each profile; the thick grey part of each profile is the
 metalimnion (rLakeAnalyzer::meta.depths). Several lakes are shown as rows.
@@ -43,4 +53,5 @@ data(hyps_powerlaw); data(wtr_powerlaw)
 fit <- fit_hypsography(hyps_powerlaw$depth, hyps_powerlaw$area, lake = "Power-law lake")
 res <- calc_zlambda(wtr_powerlaw, fit)
 plot_profiles(res, n_profiles = 15)
+plot_profiles(res, n_profiles = 15, variable = "temperature")
 }

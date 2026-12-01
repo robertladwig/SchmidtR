@@ -10,6 +10,7 @@ plot_timeseries(
   period = NULL,
   best_year = FALSE,
   ncol = 2,
+  show_powerlaw = FALSE,
   ...
 )
 }
@@ -26,6 +27,9 @@ restrict the time window.}
 (valid) profiles for each lake.}
 
 \item{ncol}{Number of panel columns.}
+
+\item{show_powerlaw}{Also draw \code{z_lambda_pl}, the thermocline depth
+computed with \eqn{b} from the power-law (log-log) hypsography fit.}
 
 \item{...}{Unused.}
 }

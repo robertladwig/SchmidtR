@@ -72,6 +72,22 @@ NULL
   sum(pmax(-w, 0)) / sum(abs(w))
 }
 
+# breaks, labels, colours and shapes of the depth metrics in the plots
+.metric_style <- function(show_powerlaw = FALSE) {
+  brk  <- c("center_buoyancy", "thermo_depth", "z_lambda")
+  labs <- c("center of buoyancy", "thermocline depth", "z[lambda]")
+  col  <- c(center_buoyancy = "#D55E00", thermo_depth = "#009E73", z_lambda = "#0072B2")
+  shp  <- c(center_buoyancy = 8, thermo_depth = 3, z_lambda = 18)
+  if (show_powerlaw) {
+    brk  <- c(brk, "z_lambda_pl")
+    labs <- c(labs, "z[lambda]~(power~law~b)")
+    col  <- c(col, z_lambda_pl = "#CC79A7")
+    shp  <- c(shp, z_lambda_pl = 17)
+  }
+  labs <- parse(text = sub("^(center of buoyancy|thermocline depth)$", "'\\1'", labs))
+  list(breaks = brk, labels = labs, colours = col, shapes = shp)
+}
+
 # names used in ggplot2 aesthetics (avoid R CMD check notes)
 utils::globalVariables(c(
   "x", "y", "n", "L", "L_fit", "panel", "label", "depth", "rho_anom", "metric",

@@ -53,6 +53,15 @@ test_that("calc_moments agrees with calc_zlambda and returns ratios", {
   expect_equal(mom$ratios$M2_M1, res$lambda, tolerance = 1e-8)
 })
 
+test_that("Lake Ravn: z_lambda from b_L and from the power-law b", {
+  fit <- fit_hypsography(hyps_lakeravn$depth, hyps_lakeravn$area, lake = "Lake Ravn")
+  res <- calc_zlambda(wtr_lakeravn[1:48, ], fit)
+  expect_true(all(c("z_lambda", "z_lambda_pl") %in% names(res)))
+  expect_true(all(is.finite(res$z_lambda_pl)))
+  expect_s3_class(plot_timeseries(res, show_powerlaw = TRUE), "ggplot")
+  expect_s3_class(plot_profiles(res, n_profiles = 5, show_powerlaw = TRUE), "ggplot")
+})
+
 test_that("plot_timeseries returns a ggplot", {
   fit <- fit_hypsography(hyps_powerlaw$depth, hyps_powerlaw$area, lake = "PL")
   res <- calc_zlambda(wtr_powerlaw[1:72, ], fit)
@@ -63,4 +72,5 @@ test_that("plot_profiles returns a ggplot", {
   fit <- fit_hypsography(hyps_powerlaw$depth, hyps_powerlaw$area, lake = "PL")
   res <- calc_zlambda(wtr_powerlaw[1:72, ], fit)
   expect_s3_class(plot_profiles(res, n_profiles = 5), "ggplot")
+  expect_s3_class(plot_profiles(res, n_profiles = 5, variable = "temperature"), "ggplot")
 })
