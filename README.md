@@ -15,16 +15,15 @@ SchmidtR estimates the basin shape parameter, computes z_λ for time series of t
 
 ```r
 # install.packages("devtools")
-devtools::install_local("path/to/SchmidtR") # local installation
-devtools::install_github('https://github.com/robertladwig/SchmidtR')  # from github
-library(SchmidtR)
+devtools::install_local("path/to/SchmidtR")                             # local installation
+devtools::install_github('https://github.com/robertladwig/SchmidtR')    # from github
 ```
 
 ## Functions
 
 | Function | Purpose |
 |---|---|
-| `fit_hypsography()` | Fit b from the hypsographic curve (log-log power law, mean depth, centre of volume) and the effective b_L from synthetic two-layer profiles; `print()`, `summary()`, `plot()` |
+| `fit_hypsography()` | Fit shape parameter b from the hypsographic curve (log-log power law, mean depth, centre of volume) and the effective b_L from synthetic two-layer profiles; `print()`, `summary()`, `plot()` |
 | `calc_zlambda()` | Schmidt stability, M₁, M₂, λ and z_λ for every profile, plus rLakeAnalyzer thermocline depth, center of buoyancy and metalimnion top/bottom, with quality flags; `summary()` |
 | `calc_moments()` | Centered depth moments M₁ … Mₙ of the density profile up to a user-defined order, and their ratios Mₖ/M₁ |
 | `plot_profiles()` | Density profiles offset in time with z_λ, center of buoyancy, thermocline depth and metalimnion (one row per lake) |
@@ -148,7 +147,7 @@ plot_profiles(res_ravn, n_profiles = 20, show_powerlaw = TRUE)
 
 `calc_zlambda()` always returns both estimates: `z_lambda`, computed with b_L, and `z_lambda_pl`, computed with b from the power-law fit of the hypsography. `show_powerlaw = TRUE` adds `z_lambda_pl` to the plots.
 
-Expected values (from an equivalent Python calculation):
+Expected values:
 
 | | Lake Ravn |
 |---|---|
@@ -176,7 +175,7 @@ Temperature data follow rLakeAnalyzer: a `datetime` column plus one column per s
 * `in_bounds`: 3λ/H lies within the theoretical range for b_L.
 * `valid`: stratified and not inverted.
 
-## Dummy data
+## Data
 
 `hyps_powerlaw`, `hyps_nonpowerlaw`, `wtr_powerlaw`, `wtr_nonpowerlaw`: two synthetic 20 m lakes with hourly profiles for July 2024 (deepening thermocline, internal wave, afternoon surface warming, night-time surface inversions every fifth night, a faulty sensor at 12 m on 10–11 July). See `data-raw/make_dummy_data.R`.
 
